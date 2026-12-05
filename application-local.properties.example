@@ -1,0 +1,20 @@
+# 本机环境覆盖样例：复制为 application-local.properties（已 gitignore），
+# 然后以 --spring.profiles.active=local 启动，或用 --spring.* 启动参数逐项覆盖。
+
+# --- 远程/VM 基础设施示例 ---
+spring.cloud.nacos.discovery.server-addr=192.168.56.10:8848
+management.tracing.export.zipkin.endpoint=http://192.168.56.10:9411/api/v2/spans
+
+# Redis Stack（向量库/记忆/限流共用；密码必须同时配在 spring.data.redis.*，
+# RedisVectorStore 工厂从 Boot 的 RedisConnectionFactory 构建，见 ADR 005）
+spring.data.redis.host=192.168.56.10
+spring.data.redis.port=6379
+spring.data.redis.password=your-redis-stack-password
+spring.ai.vectorstore.redis.uri=redis://:your-redis-stack-password@192.168.56.10:6379
+
+# --- Riot API 大区切换（默认 EUW；KR 示例） ---
+riot.platform-base-url=https://kr1.api.riotgames.com
+riot.regional-base-url=https://asia.api.riotgames.com
+
+# --- DeepSeek 模型切换 ---
+spring.ai.openai.chat.model=deepseek-reasoner

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.1.1</version>
+        <relativePath/>
+    </parent>
+    <groupId>com.summoner</groupId>
+    <artifactId>summoner-assistant</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>summoner-assistant</name>
+    <description>LOL 游戏信息智能客服：微服务架构 + Spring AI 2.0.1 GA 实战项目</description>
+
+    <!--
+      版本基线（三级验证链凭证）：
+      - Spring Boot 4.1.1 / Java 21 / Spring AI 2.0.1 GA：与 springai2-demo 主线同基线
+        （demo 父 pom 实证；manifest aligned: 2.0.1，2026-10-17）
+      - Spring Cloud BOM 2025.1.5：绑定 Gateway 5.0.x 线，与 Boot 4.1.1 同向最安全
+        （demo api-gateway pom 实证：2026.0.0 绑 Boot 4.2.0 不采）
+      - Spring Cloud Alibaba 2025.1.0.0：与 SC 2025.1.x 同线（demo ingest-worker pom 实证，
+        本地 m2 spring-cloud-starter-alibaba-nacos-discovery 2025.1.0.0 构件在库）
+    -->
+    <properties>
+        <java.version>21</java.version>
+        <spring-ai.version>2.0.1</spring-ai.version>
+        <spring-cloud.version>2025.1.5</spring-cloud.version>
+        <spring-cloud-alibaba.version>2025.1.0.0</spring-cloud-alibaba.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba.cloud</groupId>
+                <artifactId>spring-cloud-alibaba-dependencies</artifactId>
+                <version>${spring-cloud-alibaba.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <modules>
+        <module>api-gateway</module>
+        <module>chat-service</module>
+        <module>rag-service</module>
+        <module>ingest-worker</module>
+        <module>mcp-server</module>
+    </modules>
+</project>

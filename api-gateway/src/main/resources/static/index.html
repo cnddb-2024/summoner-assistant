@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SA.OP.GG — 召唤师数据与攻略</title>
+<style>
+  :root {
+    --bg: #0a0e1c;
+    --bg-card: #111631;
+    --bg-card-2: #161c3d;
+    --text: #e8ebf7;
+    --text-dim: #8a92b5;
+    --accent: #4a8bff;
+    --accent-2: #e8846b;
+    --gold: #e8b04b;
+    --win: #4a9eff;
+    --loss: #e8756b;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ── 顶栏 ─────────────────────────── */
+  header {
+    display: flex; align-items: center; gap: 24px;
+    padding: 0 32px; height: 56px;
+    background: var(--bg-card); border-bottom: 1px solid #1e2547;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .logo { font-size: 20px; font-weight: 700; letter-spacing: .5px; }
+  .logo b { color: var(--accent); }
+  nav { display: flex; gap: 4px; }
+  nav span {
+    padding: 6px 14px; border-radius: var(--radius);
+    font-size: 14px; color: var(--text-dim); cursor: pointer;
+  }
+  nav span.on { color: var(--text); background: var(--bg-card-2); }
+
+  /* ── 主体 ─────────────────────────── */
+  main { max-width: 1100px; margin: 0 auto; padding: 28px 24px 80px; }
+  .hero {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px;
+  }
+  .stat {
+    background: var(--bg-card); border-radius: var(--radius); padding: 20px;
+    border: 1px solid #1e2547;
+  }
+  .stat h4 { font-size: 13px; color: var(--text-dim); font-weight: 400; margin-bottom: 10px; }
+  .stat .num { font-size: 28px; font-weight: 700; }
+  .stat .sub { font-size: 12px; color: var(--text-dim); margin-top: 6px; }
+  .stat .num.blue { color: var(--accent); }
+  .stat .num.orange { color: var(--accent-2); }
+
+  .panel {
+    background: var(--bg-card); border-radius: var(--radius);
+    border: 1px solid #1e2547; overflow: hidden; margin-bottom: 24px;
+  }
+  .panel > h3 {
+    font-size: 15px; padding: 14px 20px; border-bottom: 1px solid #1e2547;
+    background: var(--bg-card-2);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left; padding: 10px 20px; color: var(--text-dim);
+    font-weight: 400; font-size: 12px; border-bottom: 1px solid #1e2547;
+  }
+  td { padding: 12px 20px; border-bottom: 1px solid #161b36; }
+  tr:last-child td { border-bottom: none; }
+  .tier-badge {
+    display: inline-block; min-width: 44px; text-align: center;
+    padding: 2px 8px; border-radius: 6px; font-weight: 600; font-size: 12px;
+  }
+  .t1 { background: #2a3db3; color: #cfe0ff; }
+  .t2 { background: #1f4d7a; color: #bfe0ff; }
+  .t3 { background: #14525a; color: #b8f0e8; }
+  .win { color: var(--win); } .loss { color: var(--loss); }
+  .kda { color: var(--text-dim); }
+  .foot-note { font-size: 12px; color: var(--text-dim); padding: 12px 20px; background: var(--bg-card-2); }
+
+  /* ── 助手浮窗 ─────────────────────── */
+  #assistantBtn {
+    position: fixed; right: 28px; bottom: 28px; width: 56px; height: 56px;
+    border-radius: 50%; border: none; cursor: pointer; z-index: 100;
+    background: linear-gradient(135deg, var(--accent), #2d5fd0);
+    color: #fff; font-size: 24px;
+    box-shadow: 0 6px 20px rgba(74,139,255,.45);
+    transition: transform .15s ease;
+  }
+  #assistantBtn:hover { transform: scale(1.08); }
+  #assistantBtn .dot {
+    position: absolute; top: 6px; right: 6px; width: 10px; height: 10px;
+    background: #3ad07a; border-radius: 50%; border: 2px solid var(--bg);
+  }
+  #assistantWin {
+    position: fixed; right: 28px; bottom: 96px; width: 380px; height: 560px;
+    background: var(--bg-card); border: 1px solid #1e2547; border-radius: 14px;
+    display: none; flex-direction: column; overflow: hidden; z-index: 99;
+    box-shadow: 0 12px 40px rgba(0,0,0,.5);
+  }
+  #assistantWin.open { display: flex; }
+  .aw-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 16px; background: var(--bg-card-2); border-bottom: 1px solid #1e2547;
+  }
+  .aw-head .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #2d5fd0);
+    display: flex; align-items: center; justify-content: center; font-size: 16px;
+  }
+  .aw-head .title { font-size: 14px; font-weight: 600; }
+  .aw-head .status { font-size: 11px; color: #3ad07a; }
+  .aw-head .close {
+    margin-left: auto; cursor: pointer; color: var(--text-dim); font-size: 18px;
+    background: none; border: none;
+  }
+  #chatLog { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .msg { max-width: 85%; padding: 10px 12px; border-radius: 12px; font-size: 13.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+  .msg.user { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+  .msg.bot { align-self: flex-start; background: var(--bg-card-2); border: 1px solid #1e2547; border-bottom-left-radius: 4px; }
+  .msg.bot.typing::after { content: "▍"; animation: blink 1s step-start infinite; color: var(--accent); }
+  @keyframes blink { 50% { opacity: 0; } }
+  .aw-input { display: flex; gap: 8px; padding: 12px; border-top: 1px solid #1e2547; background: var(--bg-card-2); }
+  #chatInput {
+    flex: 1; background: var(--bg); border: 1px solid #1e2547; border-radius: 10px;
+    color: var(--text); padding: 10px 12px; font-size: 13.5px; outline: none; resize: none;
+    font-family: inherit;
+  }
+  #chatInput:focus { border-color: var(--accent); }
+  #sendBtn {
+    background: var(--accent); color: #fff; border: none; border-radius: 10px;
+    padding: 0 16px; cursor: pointer; font-size: 14px;
+  }
+  #sendBtn:disabled { opacity: .5; cursor: not-allowed; }
+  .quick { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 10px; }
+  .quick button {
+    background: var(--bg-card-2); color: var(--text-dim); border: 1px solid #1e2547;
+    border-radius: 999px; font-size: 12px; padding: 4px 10px; cursor: pointer;
+  }
+  .quick button:hover { color: var(--text); border-color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">SA<b>.OP.GG</b></div>
+  <nav>
+    <span class="on">统计</span><span>英雄</span><span>排行</span><span>对局</span>
+  </nav>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="stat"><h4>当前版本</h4><div class="num blue">16.23.1</div><div class="sub">Data Dragon 最新版本</div></div>
+    <div class="stat"><h4>今日热门英雄</h4><div class="num orange">阿狸</div><div class="sub">中单 · T1 级</div></div>
+    <div class="stat"><h4>平均对局时长</h4><div class="num">32:47</div><div class="sub">较上周 +2.1 分钟</div></div>
+  </div>
+
+  <div class="panel">
+    <h3>英雄强度榜 · 单双排（数据页为静态演示）</h3>
+    <table>
+      <tr><th>英雄</th><th>位置</th><th>梯队</th><th>胜率</th><th>登场率</th></tr>
+      <tr><td>阿狸</td><td>中单</td><td><span class="tier-badge t1">T1</span></td><td>53.4%</td><td>11.2%</td></tr>
+      <tr><td>剑圣</td><td>打野</td><td><span class="tier-badge t1">T1</span></td><td>52.8%</td><td>9.6%</td></tr>
+      <tr><td>金克丝</td><td>下路</td><td><span class="tier-badge t2">T2</span></td><td>51.9%</td><td>8.3%</td></tr>
+      <tr><td>亚索</td><td>中单</td><td><span class="tier-badge t2">T2</span></td><td>50.2%</td><td>14.7%</td></tr>
+      <tr><td>提莫</td><td>上单</td><td><span class="tier-badge t3">T3</span></td><td>48.9%</td><td>3.1%</td></tr>
+    </table>
+    <div class="foot-note">页面数据为静态演示；真实数据请用右下角助手查询（Riot 官方 API）。</div>
+  </div>
+
+  <div class="panel">
+    <h3>最近对局（演示数据）</h3>
+    <table>
+      <tr><th>英雄</th><th>结果</th><th>KDA</th><th>时长</th></tr>
+      <tr><td>剑圣</td><td class="win">胜利</td><td class="kda">14/3/8</td><td>29:41</td></tr>
+      <tr><td>阿狸</td><td class="loss">失败</td><td class="kda">6/7/9</td><td>34:12</td></tr>
+      <tr><td>金克丝</td><td class="win">胜利</td><td class="kda">9/2/6</td><td>27:03</td></tr>
+    </table>
+    <div class="foot-note">想查自己的真实战绩？点右下角助手，发送你的 Riot ID（名#tag）。</div>
+  </div>
+</main>
+
+<!-- 助手浮窗 -->
+<button id="assistantBtn" aria-label="打开召唤师助手">🤖<span class="dot"></span></button>
+<div id="assistantWin">
+  <div class="aw-head">
+    <div class="avatar">🤖</div>
+    <div>
+      <div class="title">召唤师助手</div>
+      <div class="status">在线 · 支持战绩/攻略/装备符文</div>
+    </div>
+    <button class="close" id="closeBtn" aria-label="关闭">×</button>
+  </div>
+  <div id="chatLog"></div>
+  <div class="quick">
+    <button data-q="看看 Faker 的战绩">Faker 战绩</button>
+    <button data-q="剑圣打野怎么出装">剑圣出装</button>
+    <button data-q="无尽之刃什么效果">无尽之刃</button>
+    <button data-q="精密系符文有哪些">精密符文</button>
+  </div>
+  <div class="aw-input">
+    <textarea id="chatInput" rows="1" placeholder="输入问题，Enter 发送"></textarea>
+    <button id="sendBtn">发送</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const btn = document.getElementById('assistantBtn');
+  const win = document.getElementById('assistantWin');
+  const log = document.getElementById('chatLog');
+  const input = document.getElementById('chatInput');
+  const sendBtn = document.getElementById('sendBtn');
+
+  // 会话与用户标识（localStorage 持久化，演示长期记忆跨会话）
+  let conversationId = sessionStorage.getItem('sa-conversation') || crypto.randomUUID();
+  sessionStorage.setItem('sa-conversation', conversationId);
+  let userId = localStorage.getItem('sa-user') || ('guest-' + crypto.randomUUID().slice(0, 8));
+  localStorage.setItem('sa-user', userId);
+
+  let busy = false;
+
+  btn.addEventListener('click', () => {
+    win.classList.toggle('open');
+    if (win.classList.contains('open')) input.focus();
+  });
+  document.getElementById('closeBtn').addEventListener('click', () => win.classList.remove('open'));
+
+  function addMsg(cls, text, typing) {
+    const div = document.createElement('div');
+    div.className = 'msg ' + cls + (typing ? ' typing' : '');
+    div.textContent = text;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+    return div;
+  }
+
+  async function send(text) {
+    if (busy || !text) return;
+    busy = true;
+    sendBtn.disabled = true;
+    addMsg('user', text);
+    const bot = addMsg('bot', '', true);
+    let acc = '';
+    try {
+      const resp = await fetch('/api/chat/stream', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ conversationId, userId, message: text })
+      });
+      if (!resp.ok || !resp.body) {
+        throw new Error('HTTP ' + resp.status);
+      }
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder('utf-8');
+      let buf = '';
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        // SSE 帧：data:<token>\n\n —— MVC 对 Flux<String> 的标准输出
+        const frames = buf.split('\n\n');
+        buf = frames.pop();
+        for (const frame of frames) {
+          for (const line of frame.split('\n')) {
+            if (line.startsWith('data:')) {
+              const token = line.slice(5);
+              // MVC 对 Flux<String> 的 SSE 编码会把内容中的 \n\n 拆成空 data 帧——还原换行
+              acc += (token === '' ? '\n' : token);
+              bot.textContent = acc;
+              log.scrollTop = log.scrollHeight;
+            }
+          }
+        }
+      }
+      if (!acc) acc = '（未收到回答内容）';
+      bot.textContent = acc;
+    } catch (e) {
+      bot.textContent = '请求失败：' + e.message + '（检查 chat-service 是否启动 / DEEPSEEK_API_KEY 是否配置）';
+    } finally {
+      bot.classList.remove('typing');
+      busy = false;
+      sendBtn.disabled = false;
+      input.focus();
+    }
+  }
+
+  sendBtn.addEventListener('click', () => {
+    const t = input.value.trim();
+    if (!t) return;
+    input.value = '';
+    send(t);
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      const t = input.value.trim();
+      if (!t) return;
+      input.value = '';
+      send(t);
+    }
+  });
+  document.querySelectorAll('.quick button').forEach(b => {
+    b.addEventListener('click', () => {
+      win.classList.add('open');
+      send(b.dataset.q);
+    });
+  });
+
+  // 欢迎语
+  addMsg('bot', '你好，我是召唤师助手 👋\n可以问我：真实战绩（发 Riot ID）、英雄攻略、装备符文数据。试试下方快捷问题。');
+})();
+</script>
+</body>
+</html>

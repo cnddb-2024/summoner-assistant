@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.summoner</groupId>
+        <artifactId>summoner-assistant</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+    </parent>
+    <artifactId>mcp-server</artifactId>
+    <name>mcp-server</name>
+    <description>业务工具统一 MCP 出口：Riot 战绩 / Data Dragon 静态数据 / 知识库检索</description>
+
+    <dependencies>
+        <!-- REST 宿主（RestClient.Builder 自动配置来源；mcp-server-webmvc starter 不带完整 web starter） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <!--
+          RestClient.Builder 自动配置宿主（Boot 4 模块化实证：starter-web 只含
+          jackson/tomcat/http-converter/webmvc，不含 restclient——jar pom 实证 2026-12-05）
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-restclient</artifactId>
+        </dependency>
+
+        <!--
+          MCP Server（官方开箱）：spring-ai-starter-mcp-server-webmvc 自动装配 McpSyncServer
+          与 WebMvcStreamableServerTransportProvider（默认挂载 /mcp），@McpTool 注解扫描默认开。
+          注意 2.0.1：@McpTool/@McpToolParam 包名是 org.springframework.ai.mcp.annotation
+          （jar 实证；1.1 教程的 org.springframework.ai.tool.annotation 是本地 @Tool，另一回事）。
+          protocol 枚举 = SSE / STREAMABLE / STATELESS，defaultValue=streamable（SSE 键已 deprecated）。
+          凭证：springai2-demo mcp-server 模块 A2 实证。
+        -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-mcp-server-webmvc</artifactId>
+        </dependency>
+
+        <!-- Nacos 注册中心（SCA 2025.1.0.0，与 SC 2025.1.x 同线） -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+        <!-- lb://rag-service 负载均衡调用（nacos-discovery 不强制带 LB，显式引入） -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+        </dependency>
+        <!-- OpenFeign 声明式调用 rag-service（spec 4.1：服务间 OpenFeign） -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-openfeign</artifactId>
+        </dependency>
+
+        <!-- A8 可观测性：actuator（management.* 配置宿主）+ prometheus 指标 + zipkin 上报 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-zipkin</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

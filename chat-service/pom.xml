@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.summoner</groupId>
+        <artifactId>summoner-assistant</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+    </parent>
+    <artifactId>chat-service</artifactId>
+    <name>chat-service</name>
+    <description>客服编排核心：意图路由（结构化输出）→ Supervisor 委派 4 领域 Agent + 双记忆 + MCP 工具 + 流式 SSE</description>
+
+    <dependencies>
+        <!-- servlet 栈宿主（MVC 对 Flux 返回值自动桥接 ReactiveTypeHandler，SSE 可用） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!--
+          ChatModel：DeepSeek（OpenAI 兼容端点）。
+          2.0.1 平铺键（无 .options 段）；base-url 前缀机制指向 DeepSeek
+          （T12 实证：https://api.deepseek.com + SDK 固定追加 /chat/completions 正好命中官方端点）。
+        -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-openai</artifactId>
+        </dependency>
+
+        <!--
+          MCP 客户端：发现 mcp-server 的业务工具，自动包装为
+          SyncMcpToolCallbackProvider Bean（toolcallback.enabled 默认 true，
+          getToolCallbacks() 惰性首次握手——initialized=false 时启动不依赖 mcp-server 存活）。
+        -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-mcp-client</artifactId>
+        </dependency>
+
+        <!--
+          短期记忆：Redis 仓储（自研 ChatMemoryRepository SPI 薄实现，ADR 3.2——
+          2.0.1 官方仓储矩阵无 Redis 开箱 starter，窗口淘汰用官方 MessageWindowChatMemory）。
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-zipkin</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

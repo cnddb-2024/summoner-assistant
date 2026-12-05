@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.summoner</groupId>
+        <artifactId>summoner-assistant</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+    </parent>
+    <artifactId>rag-service</artifactId>
+    <name>rag-service</name>
+    <description>知识库检索服务：RedisVectorStore 相似度检索 + metadata 过滤（Agentic RAG 的检索能力层）</description>
+
+    <dependencies>
+        <!-- REST API 宿主（servlet 栈） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!--
+          Redis VectorStore（官方开箱）：底层 RediSearch KNN（Redis Stack 镜像），自动装配
+          RedisVectorStore + EmbeddingModel 嵌入。凭证：vectordbs-redis.md 镜像
+          （spring.ai.vectorstore.redis.* 配置表）。
+        -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-vector-store-redis</artifactId>
+        </dependency>
+
+        <!--
+          Redis 连接（Jedis 强制，T6 实证解法）：RedisVectorStoreAutoConfiguration 的
+          vectorStore 方法要求 JedisConnectionFactory 参数；Boot 的 RedisConnectionFactory
+          是 @ConditionalOnMissingBean——Lettuce 在 classpath 会赢得工厂创建（类型不匹配）。
+          必须排除 lettuce-core，强制 Boot JedisConnectionConfiguration 创建 Jedis 工厂。
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>io.lettuce</groupId>
+                    <artifactId>lettuce-core</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!--
+          Embedding：Ollama 本地模型（DeepSeek 官方无 embedding API——T12 实证），
+          中文语料用 bge-large-zh-v1.5（1024 维）。本服务只做嵌入不做对话，禁用 chat 装配。
+        -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-ollama</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-zipkin</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

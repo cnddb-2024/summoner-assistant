@@ -1,0 +1,26 @@
+# build
+target/
+*.class
+*.jar
+!.mvn/wrapper/*.jar
+
+# ide
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# local secrets & machine-specific overrides
+application-local.properties
+.env
+deploy/*/.env
+
+# os
+.DS_Store
+Thumbs.db
+
+# logs
+*.log
+logs/
